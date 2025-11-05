@@ -1,20 +1,38 @@
-CFLAGS = -fdiagnostics-color=always -g -Wall
+# Compiler and flags
+CC = gcc
+CFLAGS = -std=c99 -Wall -Wextra -pedantic -pthread -g -fdiagnostics-color=always
 
-LINK_TARGET = dragonshell
-OBJS = dragonshell.o libdragonshell.o
+# Targets and objects
+TARGET = ggg
+OBJS = testqueue.o
 
-REBUILDABLES = $(OBJS) $(LINK_TARGET)
+# Phony targets
+.PHONY: all clean compile run
 
-all: $(LINK_TARGET)
-	@echo Done
-clean:
-	-rm -f $(REBUILDABLES)
-	@echo Cleaned
+# Default target
+all: $(TARGET)
+	@echo "Build complete: $(TARGET)"
 
-$(LINK_TARGET): $(OBJS)
-	gcc $^ -o $@
+test_queue: testqueue.o
+	$(CC) $(CFLAGS) -o $@ $^
 
+# Link final executable
+$(TARGET): $(OBJS)
+	$(CC) $(CFLAGS) -o $@ $^
+
+# Compile rule for .c -> .o
 %.o: %.c
-	gcc -c $(CFLAGS) $< -o $@
+	$(CC) $(CFLAGS) -c $< -o $@
 
+# Convenience build without linking
 compile: $(OBJS)
+	@echo "Objects compiled."
+
+# Run target
+run: $(TARGET)
+	./$(TARGET)
+
+# Clean up build artifacts
+clean:
+	@rm -f $(OBJS) $(TARGET)
+	@echo "Cleaned."

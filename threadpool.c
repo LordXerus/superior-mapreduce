@@ -47,12 +47,16 @@ static inline void ThreadPool_job_queue_destroy_partial(ThreadPool_job_queue_t *
     {
     case JQ_CLEAN_ALL:
         sem_destroy(&queue->sem_full);
+        /* fallthrough */
     case JQ_CLEAN_SEM_EMPTY:
         sem_destroy(&queue->sem_empty_slots);
+        /* fallthrough */
     case JQ_CLEAN_MUTEX:
         pthread_mutex_destroy(&queue->mutex);
+        /* fallthrough */
     case JQ_CLEAN_HEAP:
         free(queue->heap);
+        /* fallthrough */
     case JQ_CLEAN_NONE:
         return;
     }
@@ -96,7 +100,8 @@ int ThreadPool_job_queue_init(ThreadPool_job_queue_t *queue, size_t initial_capa
 
 void ThreadPool_job_queue_destroy(ThreadPool_job_queue_t *queue)
 {
-    return ThreadPool_job_queue_destroy_partial(queue, JQ_CLEAN_ALL);
+    ThreadPool_job_queue_destroy_partial(queue, JQ_CLEAN_ALL);
+    return;
 }
 
 // Bubble up the newly inserted item until the heap property is restored
@@ -430,16 +435,22 @@ static inline void ThreadPool_destroy_partial(ThreadPool_t *tp, tp_cleanup_level
     case TP_CLEAN_FULL:
     case TP_CLEAN_NEW_THREAD_IDLE_COND:
         pthread_cond_destroy(&tp->new_thread_idle);
+        /* fallthrough */
     case TP_CLEAN_UNPAUSE_COND:
         pthread_cond_destroy(&tp->unpause_time);
+        /* fallthrough */
     case TP_CLEAN_JOBS_QUEUE:
         ThreadPool_job_queue_destroy(&tp->jobs);
+        /* fallthrough */
     case TP_CLEAN_MUTEX:
         pthread_mutex_destroy(&tp->mutex);
+        /* fallthrough */
     case TP_CLEAN_THREADS_ARR:
         free(tp->threads);
+        /* fallthrough */
     case TP_CLEAN_STRUCT:
         free(tp);
+        /* fallthrough */
     case TP_CLEAN_NONE:
         return;
     }
