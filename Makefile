@@ -1,10 +1,10 @@
 # Compiler and flags
 CC = gcc
-CFLAGS = -std=c99 -Wall -Wextra -pedantic -pthread -g -fdiagnostics-color=always
+CFLAGS = -std=c99 -D_GNU_SOURCE -pthread -g -fdiagnostics-color=always
 
 # Targets and objects
-TARGET = ggg
-OBJS = testqueue.o
+TARGET = wordcount
+OBJS = distwc.o mapreduce.o threadpool.o
 
 # Phony targets
 .PHONY: all clean compile run

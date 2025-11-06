@@ -299,6 +299,9 @@ void *ThreadPool_worker(void *arg)
         pthread_mutex_lock(&tp->mutex);
         while (tp->state == TP_PAUSED)
         {
+#ifdef DEBUG
+            printf("paused thread");
+#endif
             // wait until unpaused
             pthread_cond_wait(&tp->unpause_time, &tp->mutex);
         }
@@ -514,9 +517,8 @@ ThreadPool_t *ThreadPool_create(unsigned int num)
             while (i > 0)
             {
 #ifdef DEBUG
-                // unsigned int 32 bits
-                char is[20];
-                snprintf(is, 20, "Threadpool failed to create thread: destroying thread %u", i);
+                char is[100];
+                snprintf(is, 100, "Threadpool failed to create thread: destroying thread %u", i);
                 perror(is);
 #endif
                 pthread_join(tp->threads[i - 1], NULL);
